@@ -59,23 +59,15 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = language === 'en' ? 'en' : 'hi';
+    document.title = 'प्रभु रामजी ट्रस्ट | Prabhu Ram Ji Trust – Official Website';
     const metaDesc = document.querySelector('meta[name="description"]');
-    if (language === 'en') {
-      document.title = 'Prabhu Ram Ji Trust | Official Bilingual Website – Galgaon, Sanawad';
-      if (metaDesc) {
-        metaDesc.setAttribute(
-          'content',
-          'Welcome to the official website of Prabhu Ram Ji Trust. Explore our religious service, gaushala, annadan, mission, ashram work, and trust updates online.'
-        );
-      }
-    } else {
-      document.title = 'प्रभु रामजी ट्रस्ट | Prabhu Ram Ji Trust – Official Website';
-      if (metaDesc) {
-        metaDesc.setAttribute(
-          'content',
-          'Prabhu Ram Ji Trust (प्रभु रामजी ट्रस्ट) Official Website - Dharmik Sewa, गौसेवा, अन्नदान, आश्रम निर्माण, सेवा कार्य व ट्रस्ट के नए updates यहाँ देखें।'
-        );
-      }
+    if (metaDesc) {
+      metaDesc.setAttribute(
+        'content',
+        language === 'en'
+          ? 'Welcome to the official website of Prabhu Ram Ji Trust (प्रभु रामजी ट्रस्ट). Explore religious service, gaushala, annadan, ashram construction, and trust updates online.'
+          : 'प्रभु रामजी ट्रस्ट (Prabhu Ram Ji Trust) की आधिकारिक वेबसाइट। धार्मिक सेवा, गौसेवा, अन्नदान, आश्रम निर्माण, कार्य व ट्रस्ट अपडेट्स की संपूर्ण जानकारी।'
+      );
     }
   }, [language]);
 

@@ -152,23 +152,49 @@
       html, body { top: 0px !important; margin-top: 0px !important; }
       body > .skiptranslate,
       .goog-te-banner-frame,
+      .goog-te-banner-frame.skiptranslate,
       iframe.goog-te-banner-frame,
+      .goog-te-banner,
       .VIpgJd-ZVi9od-ORHb-OEVmcd,
       iframe.VIpgJd-ZVi9od-ORHb-OEVmcd,
       .VIpgJd-ZVi9od-ORHb,
+      .VIpgJd-ZVi9od-l4eHX-hSRGPd,
+      .VIpgJd-ZVi9od-SmfZ-OEVmcd,
+      .VIpgJd-suEOdc,
+      .VIpgJd-yAWNEb-L7lbkb,
+      iframe[name="goog-te-banner-frame"],
+      iframe[src*="translate.google"],
+      iframe[src*="translate.googleapis"],
       #goog-gt-tt,
+      [id^="goog-gt-"],
+      .goog-te-balloon-frame,
       .goog-te-spinner-pos,
-      .VIpgJd-ZVi9od-aZ2wEe-wOHMyf {
+      .VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+      .VIpgJd-ZVi9od-aZ2wEe-wOHMyf-ti6hGc {
         display: none !important;
         visibility: hidden !important;
         height: 0px !important;
+        max-height: 0px !important;
+        width: 0px !important;
         opacity: 0 !important;
+        overflow: hidden !important;
         pointer-events: none !important;
         position: fixed !important;
         top: -9999px !important;
         left: -9999px !important;
+        z-index: -9999 !important;
       }
     </style>
+    <script>
+      (function () {
+        try {
+          window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            window.__prtDeferredInstallPrompt = e;
+          });
+        } catch (_err) {}
+      })();
+    </script>
   </head>
   <body class="bg-[#FAF7F2] text-stone-800 antialiased selection:bg-amber-100 selection:text-amber-950">
     <!-- Mount Container for On-Demand Translation (loaded only on user interaction, never on Googlebot crawl) -->

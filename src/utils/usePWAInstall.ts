@@ -26,14 +26,21 @@ export function usePWAInstall() {
     const isIOSDevice = /iphone|ipad|ipod/.test(userAgent);
     setIsIOS(isIOSDevice);
 
+    const earlyPrompt = (window as unknown as { __prtDeferredInstallPrompt?: BeforeInstallPromptEvent }).__prtDeferredInstallPrompt;
+    if (earlyPrompt) {
+      setDeferredPrompt(earlyPrompt);
+    }
+
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
+      (window as unknown as { __prtDeferredInstallPrompt?: BeforeInstallPromptEvent }).__prtDeferredInstallPrompt = e as BeforeInstallPromptEvent;
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
 
     const handleAppInstalled = () => {
       setIsInstalled(true);
       setDeferredPrompt(null);
+      (window as unknown as { __prtDeferredInstallPrompt?: BeforeInstallPromptEvent }).__prtDeferredInstallPrompt = undefined;
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
@@ -52,6 +59,7 @@ export function usePWAInstall() {
     if (outcome === 'accepted') {
       setIsInstalled(true);
       setDeferredPrompt(null);
+      (window as unknown as { __prtDeferredInstallPrompt?: BeforeInstallPromptEvent }).__prtDeferredInstallPrompt = undefined;
       return true;
     }
     return false;

@@ -230,12 +230,14 @@ export const GoogleTranslateWidget: React.FC<GoogleTranslateWidgetProps> = ({
         document.body.style.setProperty('top', '0px', 'important');
       }
       const bannerEls = document.querySelectorAll<HTMLElement>(
-        'body > .skiptranslate, .goog-te-banner-frame, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-ORHb, #goog-gt-tt, .goog-te-spinner-pos'
+        'body > .skiptranslate, .goog-te-banner-frame, .goog-te-banner-frame.skiptranslate, iframe.goog-te-banner-frame, .goog-te-banner, .VIpgJd-ZVi9od-ORHb-OEVmcd, iframe.VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-ORHb, .VIpgJd-ZVi9od-l4eHX-hSRGPd, .VIpgJd-ZVi9od-SmfZ-OEVmcd, .VIpgJd-suEOdc, .VIpgJd-yAWNEb-L7lbkb, iframe[name="goog-te-banner-frame"], iframe[src*="translate.google"], iframe[src*="translate.googleapis"], #goog-gt-tt, [id^="goog-gt-"], .goog-te-balloon-frame, .goog-te-spinner-pos, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf-ti6hGc'
       );
       bannerEls.forEach((el) => {
         el.style.setProperty('display', 'none', 'important');
         el.style.setProperty('visibility', 'hidden', 'important');
         el.style.setProperty('height', '0px', 'important');
+        el.style.setProperty('opacity', '0', 'important');
+        el.style.setProperty('pointer-events', 'none', 'important');
       });
     };
 

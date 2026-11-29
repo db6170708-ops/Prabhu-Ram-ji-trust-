@@ -27,6 +27,7 @@ export const ComplaintFeedbackModal: React.FC<ComplaintFeedbackModalProps> = ({
   const [description, setDescription] = useState('');
 
   const [submittedTicket, setSubmittedTicket] = useState<ComplaintFeedback | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   // Track state
   const [trackRef, setTrackRef] = useState('');
@@ -37,8 +38,9 @@ export const ComplaintFeedbackModal: React.FC<ComplaintFeedbackModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     if (!name.trim() || !phone.trim() || !subject.trim() || !description.trim()) {
-      alert('कृपया सभी आवश्यक जानकारी भरें।');
+      setFormError('कृपया सभी आवश्यक जानकारी भरें।');
       return;
     }
 
@@ -186,6 +188,11 @@ export const ComplaintFeedbackModal: React.FC<ComplaintFeedbackModalProps> = ({
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3.5">
+                {formError && (
+                  <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                    {formError}
+                  </div>
+                )}
                 {/* Type Selection */}
                 <div className="flex gap-2">
                   <button

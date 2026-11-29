@@ -184,6 +184,10 @@
         left: -9999px !important;
         z-index: -9999 !important;
       }
+      @keyframes prtSpin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
     </style>
     <script>
       (function () {
@@ -192,27 +196,61 @@
             e.preventDefault();
             window.__prtDeferredInstallPrompt = e;
           });
+          // Recover cleanly if a post-update chunk fails to load (max 1 reload per 30s)
+          window.addEventListener('vite:preloadError', function (ev) {
+            try {
+              ev.preventDefault();
+              var last = Number(sessionStorage.getItem('prt_chunk_reload_at') || '0');
+              if (Date.now() - last > 30000) {
+                sessionStorage.setItem('prt_chunk_reload_at', String(Date.now()));
+                window.location.reload();
+              }
+            } catch (_e) {}
+          });
         } catch (_err) {}
       })();
     </script>
   </head>
-  <body class="bg-[#FAF7F2] text-stone-800 antialiased selection:bg-amber-100 selection:text-amber-950">
+  <body class="bg-[#041610] text-stone-800 antialiased selection:bg-amber-100 selection:text-amber-950" style="margin:0;background-color:#041610;">
     <!-- Mount Container for On-Demand Translation (loaded only on user interaction, never on Googlebot crawl) -->
     <div id="google_translate_element" style="display:none;position:absolute;top:-9999px;left:-9999px;visibility:hidden;height:0;width:0;"></div>
 
     <div id="root">
-      <!-- Semantic Pre-Render Overview (Replaced seamlessly by React upon hydration; readable by search engines & AI summaries) -->
-      <main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;color:#1c1917;">
+      <!-- Branded Full-Viewport Trust Loading Shell (prevents raw unstyled white text flash in Chrome while JS mounts) -->
+      <div
+        aria-label="प्रभु रामजी ट्रस्ट लोड हो रहा है"
+        style="min-height:100vh;min-height:100dvh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:linear-gradient(160deg,#041610 0%,#0b3a2b 55%,#041610 100%);color:#fef3c7;text-align:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;"
+      >
+        <img
+          src="/pwa-192x192.png"
+          alt="प्रभु रामजी ट्रस्ट आधिकारिक लोगो"
+          width="84"
+          height="84"
+          style="width:84px;height:84px;border-radius:9999px;border:2px solid #f59e0b;box-shadow:0 12px 30px rgba(0,0,0,0.45);object-fit:cover;background:#041610;margin-bottom:16px;"
+        />
+        <div style="font-size:24px;font-weight:700;letter-spacing:0.3px;color:#fef3c7;margin-bottom:4px;">
+          प्रभु रामजी ट्रस्ट
+        </div>
+        <div style="font-size:13px;font-weight:500;color:#a7f3d0;margin-bottom:20px;">
+          Prabhu Ram Ji Trust · ग्राम गलगाँव, सनावद (म.प्र.)
+        </div>
+        <div
+          style="width:28px;height:28px;border:3px solid rgba(254,243,199,0.22);border-top-color:#f59e0b;border-radius:9999px;animation:prtSpin 0.8s linear infinite;"
+        ></div>
+      </div>
+
+      <!-- Semantic Pre-Render Overview (Replaced seamlessly by React upon hydration; placed below 100vh splash so crawlers & AI summaries index complete readable content without flashing white plain text to users) -->
+      <main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;color:#e7e5e4;background-color:#041610;">
         <header>
-          <h1>प्रभु रामजी ट्रस्ट | Prabhu Ram Ji Trust – Official Website</h1>
+          <h1 style="color:#fef3c7;">प्रभु रामजी ट्रस्ट | Prabhu Ram Ji Trust – Official Website</h1>
           <p><strong>सेवा ही धर्म है, परोपकार ही सच्ची पूजा है</strong> — Official Bilingual Portal of Prabhu Ram Ji Trust, Gram Galgaon, Tehsil Sanawad, District Khargone, Madhya Pradesh (451111).</p>
         </header>
         <section>
-          <h2>About Prabhu Ram Ji Trust (प्रभु रामजी ट्रस्ट परिचय)</h2>
+          <h2 style="color:#fde68a;">About Prabhu Ram Ji Trust (प्रभु रामजी ट्रस्ट परिचय)</h2>
           <p>Prabhu Ram Ji Trust (प्रभु रामजी ट्रस्ट) is a charitable and spiritual service trust located along the sacred Maa Narmada Parikrama route in Gram Galgaon (Sanawad, Khargone, MP). The trust is dedicated to cow welfare (गौसेवा), daily free food and tea distribution (अन्नदान व नित्य चाय सेवा), ashram &amp; temple construction (आश्रम व मंदिर निर्माण), and rural community welfare.</p>
         </section>
         <section>
-          <h2>Core Services &amp; Ongoing Projects (प्रमुख सेवा कार्य)</h2>
+          <h2 style="color:#fde68a;">Core Services &amp; Ongoing Projects (प्रमुख सेवा कार्य)</h2>
           <ul>
             <li><strong>निराश्रित गौसेवा (Gaushala &amp; Stray Cow Care):</strong> Daily green fodder, jaggery, clean drinking water, shelter, and veterinary support for rescued cows.</li>
             <li><strong>प्रतिदिन निःशुल्क चाय एवं शीतल जल सेवा (Daily Free Tea &amp; Water Seva):</strong> Free morning tea starting at 6:00 AM daily for Narmada Parikrama pilgrims, saints, and visitors.</li>
@@ -222,12 +260,12 @@
           </ul>
         </section>
         <section>
-          <h2>Verifiable Trust &amp; Contact Details (आधिकारिक संपर्क एवं न्यास विवरण)</h2>
+          <h2 style="color:#fde68a;">Verifiable Trust &amp; Contact Details (आधिकारिक संपर्क एवं न्यास विवरण)</h2>
           <p><strong>Address / पता:</strong> ग्राम गलगाँव, तहसील सनावद, जिला खरगोन, मध्य प्रदेश – 451111 (Gram Galgaon, Tehsil Sanawad, Dist. Khargone, MP 451111, India)</p>
           <p><strong>Office Bearers / पदाधिकारी:</strong> अध्यक्ष: श्री गुलाबचंद जी (President: Shri Gulabchand Ji) · सचिव: श्री दिनेश जी (Secretary: Shri Dinesh Ji) · कोषाध्यक्ष: श्रीमती चम्पा बाई (Treasurer: Smt. Champa Bai)</p>
           <p><strong>Helpline / संपर्क सूत्र:</strong> +91 95753 01233 · +91 97538 46104 · Email: dineshbirla312@gmail.com</p>
           <p><strong>Transparency &amp; Official Portal Features (पारदर्शिता एवं डिजिटल सुविधाएँ):</strong> Devotees can view monthly income/expense ledgers, verify official donation receipts and QR-enabled digital seva certificates, register as volunteers, and support Trust services via official UPI (dineshbirla312@ybl) or IDBI Bank (Sanawad Branch, IFSC: IBKL0001285, A/c: 1285104000034520).</p>
-          <p><strong>Official Website:</strong> <a href="https://prabhuramjitrustram.ai.studio/">https://prabhuramjitrustram.ai.studio/</a></p>
+          <p><strong>Official Website:</strong> <a href="https://prabhuramjitrustram.ai.studio/" style="color:#6ee7b7;">https://prabhuramjitrustram.ai.studio/</a></p>
         </section>
       </main>
     </div>
@@ -249,9 +287,38 @@
           var sw = navigator.serviceWorker;
           if (!sw || typeof sw.register !== 'function') return;
 
+          var host = (window.location.hostname || '').toLowerCase();
+          var isDevPreview =
+            host === 'localhost' ||
+            host === '127.0.0.1' ||
+            host.indexOf('ais-dev-') === 0;
+
           window.addEventListener('load', function () {
             try {
-              sw.register('/sw.js').catch(function () {
+              if (isDevPreview) {
+                // Keep dev previews free from stale Service Worker module caches after updates
+                sw.getRegistrations().then(function (regs) {
+                  regs.forEach(function (reg) {
+                    reg.unregister().catch(function () {});
+                  });
+                }).catch(function () {});
+                if (window.caches && typeof window.caches.keys === 'function') {
+                  window.caches.keys().then(function (keys) {
+                    keys.forEach(function (k) {
+                      if (k.indexOf('prt-pwa-') === 0) {
+                        window.caches.delete(k).catch(function () {});
+                      }
+                    });
+                  }).catch(function () {});
+                }
+                return;
+              }
+
+              sw.register('/sw.js', { updateViaCache: 'none' }).then(function (reg) {
+                if (reg && typeof reg.update === 'function') {
+                  reg.update().catch(function () {});
+                }
+              }).catch(function () {
                 // Skip cleanly in restricted WebViews or sandboxed iframes
               });
             } catch (_innerErr) {}

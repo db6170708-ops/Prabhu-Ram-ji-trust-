@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { DevoteeServicesFolder } from './components/DevoteeServicesFolder';
@@ -13,18 +13,7 @@ import { GallerySection } from './components/GallerySection';
 import { NewsSection } from './components/NewsSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
-import { ReceiptSearchModal } from './components/ReceiptSearchModal';
-import { AdminPanel } from './components/AdminPanel';
-import { LegalModal } from './components/LegalModals';
-import { LanguageModal } from './components/LanguageModal';
-import { VolunteerModal } from './components/VolunteerModal';
-import { CertificateModal } from './components/CertificateModal';
-import { ComplaintFeedbackModal } from './components/ComplaintFeedbackModal';
-import { ConstructionProgressModal } from './components/ConstructionProgressModal';
-import { ServicesDetailModal } from './components/ServicesDetailModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { PublicVerifyPage } from './components/certificates/PublicVerifyPage';
-import { CouponVerifyPage } from './components/luckydraw/CouponVerifyPage';
 import { StorageService } from './utils/storage';
 import { useTimeTheme } from './utils/useTimeTheme';
 import { TRUST_INFO, DEFAULT_SEVA_PROJECTS } from './data/defaultData';
@@ -32,6 +21,40 @@ import { Language, TRANSLATIONS } from './utils/translations';
 import { getActiveLanguageCode } from './components/GoogleTranslateWidget';
 import { NewsItem, GalleryPhoto, GalleryVideo, TransparencyRecord, Official, DonationReceipt, SevaProject } from './types';
 import { MessageCircle, Heart, Phone, ArrowUp, Languages, Globe } from 'lucide-react';
+
+const ReceiptSearchModal = lazy(() =>
+  import('./components/ReceiptSearchModal').then((m) => ({ default: m.ReceiptSearchModal }))
+);
+const AdminPanel = lazy(() =>
+  import('./components/AdminPanel').then((m) => ({ default: m.AdminPanel }))
+);
+const LegalModal = lazy(() =>
+  import('./components/LegalModals').then((m) => ({ default: m.LegalModal }))
+);
+const LanguageModal = lazy(() =>
+  import('./components/LanguageModal').then((m) => ({ default: m.LanguageModal }))
+);
+const VolunteerModal = lazy(() =>
+  import('./components/VolunteerModal').then((m) => ({ default: m.VolunteerModal }))
+);
+const CertificateModal = lazy(() =>
+  import('./components/CertificateModal').then((m) => ({ default: m.CertificateModal }))
+);
+const ComplaintFeedbackModal = lazy(() =>
+  import('./components/ComplaintFeedbackModal').then((m) => ({ default: m.ComplaintFeedbackModal }))
+);
+const ConstructionProgressModal = lazy(() =>
+  import('./components/ConstructionProgressModal').then((m) => ({ default: m.ConstructionProgressModal }))
+);
+const ServicesDetailModal = lazy(() =>
+  import('./components/ServicesDetailModal').then((m) => ({ default: m.ServicesDetailModal }))
+);
+const PublicVerifyPage = lazy(() =>
+  import('./components/certificates/PublicVerifyPage').then((m) => ({ default: m.PublicVerifyPage }))
+);
+const CouponVerifyPage = lazy(() =>
+  import('./components/luckydraw/CouponVerifyPage').then((m) => ({ default: m.CouponVerifyPage }))
+);
 
 function extractVerifyCertFromPath(pathname: string): string | null {
   const match = pathname.match(/^\/verify(?:\/([^/?#]+))?\/?$/i);
@@ -219,25 +242,29 @@ export default function App() {
 
   if (verifyRouteCouponNo !== null) {
     return (
-      <CouponVerifyPage
-        initialCouponNumber={verifyRouteCouponNo}
-        onGoHome={() => {
-          try { window.history.pushState(null, '', '/'); } catch {}
-          setVerifyRouteCouponNo(null);
-        }}
-      />
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#041610] text-amber-100 text-sm font-semibold">कूपन सत्यापन लोड हो रहा है...</div>}>
+        <CouponVerifyPage
+          initialCouponNumber={verifyRouteCouponNo}
+          onGoHome={() => {
+            try { window.history.pushState(null, '', '/'); } catch {}
+            setVerifyRouteCouponNo(null);
+          }}
+        />
+      </Suspense>
     );
   }
 
   if (verifyRouteCertNo !== null) {
     return (
-      <PublicVerifyPage
-        initialCertificateNumber={verifyRouteCertNo}
-        onGoHome={() => {
-          try { window.history.pushState(null, '', '/'); } catch {}
-          setVerifyRouteCertNo(null);
-        }}
-      />
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#041610] text-amber-100 text-sm font-semibold">प्रमाणपत्र सत्यापन लोड हो रहा है...</div>}>
+        <PublicVerifyPage
+          initialCertificateNumber={verifyRouteCertNo}
+          onGoHome={() => {
+            try { window.history.pushState(null, '', '/'); } catch {}
+            setVerifyRouteCertNo(null);
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -390,65 +417,85 @@ export default function App() {
 
       <OfflineIndicator />
 
-      {/* Modals */}
-      <ReceiptSearchModal
-        isOpen={isReceiptSearchOpen}
-        onClose={() => setIsReceiptSearchOpen(false)}
-        language={language}
-      />
+      {/* Lazy-Loaded Modals */}
+      <Suspense fallback={null}>
+        {isReceiptSearchOpen && (
+          <ReceiptSearchModal
+            isOpen={isReceiptSearchOpen}
+            onClose={() => setIsReceiptSearchOpen(false)}
+            language={language}
+          />
+        )}
 
-      <AdminPanel
-        isOpen={isAdminOpen}
-        onClose={() => setIsAdminOpen(false)}
-        onDataUpdated={refreshData}
-        onOpenPublicVerify={handleOpenPublicVerify}
-        onOpenPublicCouponVerify={handleOpenPublicCouponVerify}
-      />
+        {isAdminOpen && (
+          <AdminPanel
+            isOpen={isAdminOpen}
+            onClose={() => setIsAdminOpen(false)}
+            onDataUpdated={refreshData}
+            onOpenPublicVerify={handleOpenPublicVerify}
+            onOpenPublicCouponVerify={handleOpenPublicCouponVerify}
+          />
+        )}
 
-      <LegalModal
-        type={legalModalType}
-        onClose={() => setLegalModalType(null)}
-      />
+        {legalModalType && (
+          <LegalModal
+            type={legalModalType}
+            onClose={() => setLegalModalType(null)}
+          />
+        )}
 
-      <LanguageModal
-        isOpen={isLanguageModalOpen}
-        currentLanguage={language}
-        onSelectLanguage={handleSelectLanguage}
-        onClose={() => setIsLanguageModalOpen(false)}
-      />
+        {isLanguageModalOpen && (
+          <LanguageModal
+            isOpen={isLanguageModalOpen}
+            currentLanguage={language}
+            onSelectLanguage={handleSelectLanguage}
+            onClose={() => setIsLanguageModalOpen(false)}
+          />
+        )}
 
-      <VolunteerModal
-        isOpen={isVolunteerOpen}
-        onClose={() => setIsVolunteerOpen(false)}
-        language={language}
-      />
+        {isVolunteerOpen && (
+          <VolunteerModal
+            isOpen={isVolunteerOpen}
+            onClose={() => setIsVolunteerOpen(false)}
+            language={language}
+          />
+        )}
 
-      <CertificateModal
-        isOpen={isCertificateOpen}
-        onClose={() => setIsCertificateOpen(false)}
-        language={language}
-      />
+        {isCertificateOpen && (
+          <CertificateModal
+            isOpen={isCertificateOpen}
+            onClose={() => setIsCertificateOpen(false)}
+            language={language}
+          />
+        )}
 
-      <ComplaintFeedbackModal
-        isOpen={isComplaintOpen}
-        onClose={() => setIsComplaintOpen(false)}
-        language={language}
-      />
+        {isComplaintOpen && (
+          <ComplaintFeedbackModal
+            isOpen={isComplaintOpen}
+            onClose={() => setIsComplaintOpen(false)}
+            language={language}
+          />
+        )}
 
-      <ConstructionProgressModal
-        isOpen={isConstructionProgressOpen}
-        onClose={() => setIsConstructionProgressOpen(false)}
-        language={language}
-        onDonateForConstruction={() => handleDonateForCause('आश्रम एवं मंदिर निर्माण सहयोग')}
-      />
+        {isConstructionProgressOpen && (
+          <ConstructionProgressModal
+            isOpen={isConstructionProgressOpen}
+            onClose={() => setIsConstructionProgressOpen(false)}
+            language={language}
+            onDonateForConstruction={() => handleDonateForCause('आश्रम एवं मंदिर निर्माण सहयोग')}
+          />
+        )}
 
-      <ServicesDetailModal
-        isOpen={!!selectedProjectForDetail}
-        project={selectedProjectForDetail}
-        onClose={() => setSelectedProjectForDetail(null)}
-        language={language}
-        onDonateForProject={(title) => handleDonateForCause(title)}
-      />
+        {selectedProjectForDetail && (
+          <ServicesDetailModal
+            isOpen={!!selectedProjectForDetail}
+            project={selectedProjectForDetail}
+            onClose={() => setSelectedProjectForDetail(null)}
+            language={language}
+            onDonateForProject={(title) => handleDonateForCause(title)}
+          />
+        )}
+      </Suspense>
 
     </div>
   );

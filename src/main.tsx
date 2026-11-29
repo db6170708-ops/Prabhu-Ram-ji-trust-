@@ -1,7 +1,15 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+
+const LazyJansevaAbhiyanPage = lazy(
+  () => import('./modules/janseva-abhiyan/pages/JansevaAbhiyanPage')
+);
+
+const isJansevaRoute =
+  typeof window !== 'undefined' &&
+  /^\/janseva-abhiyan(?:\/.*)?$/i.test(window.location.pathname);
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -47,6 +55,18 @@ class RootErrorBoundary extends React.Component<{ children: React.ReactNode }, E
 
 createRoot(document.getElementById('root')!).render(
   <RootErrorBoundary>
-    <App />
+    {isJansevaRoute ? (
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center bg-[#FCFBF8] text-[#0A3B2C] text-sm font-semibold">
+            प्रभु श्रीराम जी ट्रस्ट – जनसेवा महाअभियान लोड हो रहा है...
+          </div>
+        }
+      >
+        <LazyJansevaAbhiyanPage />
+      </Suspense>
+    ) : (
+      <App />
+    )}
   </RootErrorBoundary>
 );

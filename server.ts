@@ -7,6 +7,8 @@ import nodemailer from 'nodemailer';
 import { initializeCertificateDatabase } from './server/db.js';
 import { createCertificatesRouter } from './server/certificatesRouter.js';
 import { createLuckyDrawRouter } from './server/luckyDrawRouter.js';
+import { initializeJansevaDatabase } from './server/jansevaDb.js';
+import { createJansevaRouter } from './server/jansevaRouter.js';
 
 dotenv.config();
 
@@ -14,6 +16,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 initializeCertificateDatabase();
+initializeJansevaDatabase();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -21,6 +24,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json({ limit: '15mb' }));
 app.use('/api', createCertificatesRouter());
 app.use('/api', createLuckyDrawRouter());
+app.use('/api', createJansevaRouter());
 
 interface ReceiptPayload {
   receiptNo: string;
@@ -380,14 +384,38 @@ app.get('/robots.txt', (_req: Request, res: Response) => {
 // Development vs Production static / vite serving
 async function startServer() {
   if (process.env.NODE_ENV === 'production') {
-    app.use(express.static(path.join(__dirname, 'dist')));
+    const distDir = path.join(__dirname, 'dist');
+    app.use('/assets', express.static(path.join(distDir, 'assets'), {
+      maxAge: '1y',
+      immutable: true,
+    }));
+    app.use('/assets', (_req: Request, res: Response) => {
+      res.status(404).type('text/plain').send('Asset not found');
+    });
+    app.use(express.static(distDir, {
+      setHeaders: (res, filePath) => {
+        if (
+          filePath.endsWith('.html') ||
+          filePath.endsWith('sw.js') ||
+          filePath.endsWith('manifest.json') ||
+          filePath.endsWith('.webmanifest')
+        ) {
+          res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+          res.setHeader('Pragma', 'no-cache');
+          res.setHeader('Expires', '0');
+        }
+      },
+    }));
     app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      res.sendFile(path.join(distDir, 'index.html'));
     });
   } else {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, allowedHosts: true },
       appType: 'spa',
     });
     app.use(vite.middlewares);

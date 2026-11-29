@@ -1,0 +1,58 @@
+/* Scoped Styling for Janseva Abhiyan Module (/janseva-abhiyan)
+   Strictly confined to .janseva-module-root — zero leakage into global styles. */
+
+.janseva-module-root {
+  --jsa-canvas: #FCFBF8;
+  --jsa-surface: #F4F1EA;
+  --jsa-surface-elevated: #FFFFFF;
+  --jsa-green-deep: #0A3B2C;
+  --jsa-green-mid: #11513D;
+  --jsa-gold: #B45309;
+  --jsa-gold-soft: #FEF3C7;
+  --jsa-saffron: #D97706;
+  --jsa-ink: #1C1917;
+  --jsa-ink-muted: #57534E;
+  --jsa-border: rgba(28, 25, 23, 0.1);
+  background-color: var(--jsa-canvas);
+  color: var(--jsa-ink);
+  font-family: 'Kohinoor Devanagari', 'Plus Jakarta Sans', 'Nirmala UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+.janseva-module-root h1,
+.janseva-module-root h2,
+.janseva-module-root h3,
+.janseva-module-root .jsa-display {
+  font-family: 'Kohinoor Devanagari', 'Nirmala UI', Georgia, 'Times New Roman', serif;
+  text-wrap: balance;
+}
+
+.janseva-module-root .jsa-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.janseva-module-root .jsa-hero-backdrop {
+  background: radial-gradient(circle at 80% 15%, rgba(217, 119, 6, 0.14), transparent 46%),
+    linear-gradient(155deg, #06281E 0%, #0A3B2C 55%, #0D4735 100%);
+}
+
+.janseva-module-root .jsa-card {
+  background-color: var(--jsa-surface-elevated);
+  border: 1px solid var(--jsa-border);
+  border-radius: 1rem;
+}
+
+.janseva-module-root .jsa-surface-alt {
+  background-color: var(--jsa-surface);
+}
+
+.janseva-module-root .jsa-transition {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease, border-color 180ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .janseva-module-root .jsa-transition {
+    transition: none;
+  }
+}

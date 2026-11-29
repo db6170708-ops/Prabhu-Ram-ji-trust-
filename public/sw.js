@@ -1,7 +1,6 @@
 // Service Worker for Prabhu Ram Ji Trust PWA
-const CACHE_NAME = 'prt-pwa-v8-fresh-assets';
+const CACHE_NAME = 'prt-pwa-v9-network-first';
 const STATIC_ASSETS = [
-  '/',
   '/manifest.json',
   '/site.webmanifest',
   '/logo.png',
@@ -45,23 +44,47 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+function isViteOrDevRequest(url) {
+  const p = url.pathname;
+  return (
+    p.startsWith('/src/') ||
+    p.startsWith('/@') ||
+    p.startsWith('/node_modules/') ||
+    p.endsWith('.tsx') ||
+    p.endsWith('.ts') ||
+    p.endsWith('.jsx') ||
+    p.endsWith('.map') ||
+    url.searchParams.has('v') ||
+    url.searchParams.has('t') ||
+    url.searchParams.has('import')
+  );
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
+  if (isViteOrDevRequest(url)) return;
 
-  // Use Network-First for HTML navigation requests so app updates load immediately
+  // Always bypass HTTP cache for sw.js itself
+  if (url.pathname === '/sw.js') return;
+
+  // Network-First (bypassing browser HTTP cache) for HTML navigation so app updates open immediately
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseToCache);
-            });
+          if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+            const ct = networkResponse.headers.get('content-type') || '';
+            if (ct.includes('text/html')) {
+              const responseToCache = networkResponse.clone();
+              caches.open(CACHE_NAME).then((cache) => {
+                cache.put(request, responseToCache);
+              });
+            }
           }
           return networkResponse;
         })
@@ -70,10 +93,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-First for compiled JS/CSS chunks, manifest, and icons so updates take effect cleanly
+  // Network-First for compiled JS/CSS bundles, manifest, and icons (never cache HTML fallback as JS/CSS)
   if (
     url.pathname.startsWith('/assets/') ||
     url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.mjs') ||
     url.pathname.endsWith('.css') ||
     url.pathname.endsWith('.json') ||
     url.pathname.endsWith('.webmanifest') ||
@@ -85,11 +109,16 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseToCache);
-            });
+          if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+            const ct = (networkResponse.headers.get('content-type') || '').toLowerCase();
+            const isCodeFile = url.pathname.endsWith('.js') || url.pathname.endsWith('.mjs') || url.pathname.endsWith('.css');
+            const isHtmlPoison = isCodeFile && ct.includes('text/html');
+            if (!isHtmlPoison) {
+              const responseToCache = networkResponse.clone();
+              caches.open(CACHE_NAME).then((cache) => {
+                cache.put(request, responseToCache);
+              });
+            }
           }
           return networkResponse;
         })
@@ -98,20 +127,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for other static assets
+  // Stale-while-revalidate for verified image/font static assets
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
       const fetchPromise = fetch(request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+        if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(request, responseToCache);
           });
         }
         return networkResponse;
-      }).catch(() => {
-        return cachedResponse;
-      });
+      }).catch(() => cachedResponse);
 
       return cachedResponse || fetchPromise;
     })

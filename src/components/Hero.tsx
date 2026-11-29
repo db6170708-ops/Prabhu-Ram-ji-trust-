@@ -136,8 +136,8 @@ export const Hero: React.FC<HeroProps> = ({
           {/* Centered Trust Name */}
           <h1 className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-amber-50 leading-tight">
             <span>{t.trustName}</span>
-            <span className="block text-xs sm:text-sm md:text-base font-sans font-semibold tracking-wider text-amber-300/90 mt-1 uppercase">
-              प्रभु रामजी ट्रस्ट • आधिकारिक सेवा मंच • ग्राम गलगाँव
+            <span className="block text-xs sm:text-sm md:text-base font-sans font-semibold tracking-wider text-amber-300/90 mt-1">
+              Prabhu Ram Ji Trust • आधिकारिक सेवा मंच • ग्राम गलगाँव, सनावद (म.प्र.)
             </span>
           </h1>
 
@@ -370,6 +370,14 @@ export const Hero: React.FC<HeroProps> = ({
               
               <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">
                 {t.heroDesc}
+              </p>
+
+              <p className="text-xs text-stone-200/90 leading-relaxed">
+                <strong>Prabhu Ram Ji Trust</strong> (Gram Galgaon, Sanawad, Khargone, MP) serves along the sacred Maa Narmada Parikrama route through daily cow shelter (Gaushala), free morning tea &amp; Saturday Annadan Bhandara, Ashram construction, and rural welfare.
+              </p>
+
+              <p className="text-[11px] text-amber-200/90">
+                कार्यालय: {TRUST_INFO.village}, {TRUST_INFO.tehsil}, {TRUST_INFO.district} (MP) - {TRUST_INFO.pinCode} · हेल्पलाइन: {TRUST_INFO.phone} · {TRUST_INFO.email}
               </p>
 
               {/* Daily & Weekly Seva Routine Pills */}

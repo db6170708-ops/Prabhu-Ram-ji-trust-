@@ -28,13 +28,25 @@ export const SUPPORTED_LANGUAGES: SupportedLanguage[] = [
   { code: 'gom', name: 'Konkani', nativeName: 'कोंकणी', flag: '🇮🇳' },
 ];
 
-// Helper to read current googtrans cookie
+// Helper to read current googtrans cookie safely (never throws in sandboxed iframes)
 export const getActiveLanguageCode = (): string => {
-  const match = document.cookie.match(/(?:^|;\s*)googtrans=\/hi\/([a-zA-Z_-]+)/);
-  if (match && match[1]) {
-    return match[1];
+  try {
+    const cookieStr = typeof document !== 'undefined' ? (document.cookie || '') : '';
+    const match = cookieStr.match(/(?:^|;\s*)googtrans=\/hi\/([a-zA-Z_-]+)/);
+    if (match && match[1]) {
+      return match[1];
+    }
+  } catch {
+    // Ignore cookie access errors in sandboxed iframes
   }
-  return localStorage.getItem('prt_google_lang') || localStorage.getItem('prt_language') || 'hi';
+  try {
+    if (typeof localStorage !== 'undefined') {
+      return localStorage.getItem('prt_google_lang') || localStorage.getItem('prt_language') || 'hi';
+    }
+  } catch {
+    // Ignore storage access errors in restricted contexts
+  }
+  return 'hi';
 };
 
 declare global {
@@ -109,35 +121,45 @@ function ensureGoogleTranslateLoaded(onReady?: () => void) {
 }
 
 export const changeGoogleTranslateLanguage = (langCode: string) => {
-  localStorage.setItem('prt_google_lang', langCode);
-  localStorage.setItem('prt_language', langCode);
+  try {
+    localStorage.setItem('prt_google_lang', langCode);
+    localStorage.setItem('prt_language', langCode);
+  } catch {
+    // Ignore storage failures in restricted contexts
+  }
 
   // Apply RTL for Urdu or Sindhi
-  if (langCode === 'ur' || langCode === 'sd') {
-    document.documentElement.dir = 'rtl';
-  } else {
-    document.documentElement.dir = 'ltr';
-  }
+  try {
+    if (langCode === 'ur' || langCode === 'sd') {
+      document.documentElement.dir = 'rtl';
+    } else {
+      document.documentElement.dir = 'ltr';
+    }
+  } catch {}
 
   // Notify any mounted widgets/components
   window.dispatchEvent(new CustomEvent('prt-language-changed', { detail: langCode }));
 
-  // Set cookie for Google Translate
-  const host = window.location.hostname;
-  if (langCode === 'hi') {
-    document.cookie = 'googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;';
-    document.cookie = `googtrans=; path=/; domain=${host}; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
-    if (host.includes('.')) {
-      const rootDomain = host.split('.').slice(-2).join('.');
-      document.cookie = `googtrans=; path=/; domain=.${rootDomain}; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+  // Set cookie for Google Translate safely
+  try {
+    const host = window.location.hostname;
+    if (langCode === 'hi') {
+      document.cookie = 'googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;';
+      document.cookie = `googtrans=; path=/; domain=${host}; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+      if (host.includes('.')) {
+        const rootDomain = host.split('.').slice(-2).join('.');
+        document.cookie = `googtrans=; path=/; domain=.${rootDomain}; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+      }
+    } else {
+      document.cookie = `googtrans=/hi/${langCode}; path=/;`;
+      document.cookie = `googtrans=/hi/${langCode}; path=/; domain=${host};`;
+      if (host.includes('.')) {
+        const rootDomain = host.split('.').slice(-2).join('.');
+        document.cookie = `googtrans=/hi/${langCode}; path=/; domain=.${rootDomain};`;
+      }
     }
-  } else {
-    document.cookie = `googtrans=/hi/${langCode}; path=/;`;
-    document.cookie = `googtrans=/hi/${langCode}; path=/; domain=${host};`;
-    if (host.includes('.')) {
-      const rootDomain = host.split('.').slice(-2).join('.');
-      document.cookie = `googtrans=/hi/${langCode}; path=/; domain=.${rootDomain};`;
-    }
+  } catch {
+    // Ignore cookie write errors in sandboxed iframes
   }
 
   const applySelection = () => {

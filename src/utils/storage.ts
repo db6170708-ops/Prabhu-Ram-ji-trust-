@@ -45,7 +45,9 @@ export const StorageService = {
     }
   },
   saveNews: (items: NewsItem[]) => {
-    localStorage.setItem(KEYS.NEWS, JSON.stringify(items));
+    try {
+      localStorage.setItem(KEYS.NEWS, JSON.stringify(items));
+    } catch {}
   },
 
   getPhotos: (): GalleryPhoto[] => {
@@ -84,7 +86,9 @@ export const StorageService = {
     }
   },
   savePhotos: (items: GalleryPhoto[]) => {
-    localStorage.setItem(KEYS.PHOTOS, JSON.stringify(items));
+    try {
+      localStorage.setItem(KEYS.PHOTOS, JSON.stringify(items));
+    } catch {}
   },
 
   getVideos: (): GalleryVideo[] => {
@@ -96,7 +100,9 @@ export const StorageService = {
     }
   },
   saveVideos: (items: GalleryVideo[]) => {
-    localStorage.setItem(KEYS.VIDEOS, JSON.stringify(items));
+    try {
+      localStorage.setItem(KEYS.VIDEOS, JSON.stringify(items));
+    } catch {}
   },
 
   getTransparency: (): TransparencyRecord[] => {
@@ -108,7 +114,9 @@ export const StorageService = {
     }
   },
   saveTransparency: (records: TransparencyRecord[]) => {
-    localStorage.setItem(KEYS.TRANSPARENCY, JSON.stringify(records));
+    try {
+      localStorage.setItem(KEYS.TRANSPARENCY, JSON.stringify(records));
+    } catch {}
   },
 
   getOfficials: (): Official[] => {
@@ -136,7 +144,9 @@ export const StorageService = {
     }
   },
   saveOfficials: (officials: Official[]) => {
-    localStorage.setItem(KEYS.OFFICIALS, JSON.stringify(officials));
+    try {
+      localStorage.setItem(KEYS.OFFICIALS, JSON.stringify(officials));
+    } catch {}
   },
 
   getReceipts: (): DonationReceipt[] => {
@@ -223,25 +233,41 @@ export const StorageService = {
   verifyAdminPassword: (input: string): boolean => {
     const trimmed = input.trim();
     if (!trimmed) return false;
-    const customPassword = localStorage.getItem('prt_admin_password');
-    if (customPassword) {
-      return trimmed === customPassword || trimmed === 'Ram@7709';
+    try {
+      const customPassword = localStorage.getItem('prt_admin_password');
+      if (customPassword) {
+        return trimmed === customPassword || trimmed === 'Ram@7709';
+      }
+    } catch {
+      // Ignore storage failures in sandboxed contexts
     }
     return trimmed === 'Ram@7709';
   },
   getAdminPassword: (): string => {
-    return localStorage.getItem('prt_admin_password') || 'Ram@7709';
+    try {
+      return localStorage.getItem('prt_admin_password') || 'Ram@7709';
+    } catch {
+      return 'Ram@7709';
+    }
   },
   setAdminPassword: (password: string) => {
-    localStorage.setItem('prt_admin_password', password.trim());
-    localStorage.removeItem(KEYS.ADMIN_PIN);
+    try {
+      localStorage.setItem('prt_admin_password', password.trim());
+      localStorage.removeItem(KEYS.ADMIN_PIN);
+    } catch {}
   },
   getAdminPin: (): string => {
-    return localStorage.getItem('prt_admin_password') || 'Ram@7709';
+    try {
+      return localStorage.getItem('prt_admin_password') || 'Ram@7709';
+    } catch {
+      return 'Ram@7709';
+    }
   },
   setAdminPin: (pin: string) => {
-    localStorage.setItem('prt_admin_password', pin.trim());
-    localStorage.removeItem(KEYS.ADMIN_PIN);
+    try {
+      localStorage.setItem('prt_admin_password', pin.trim());
+      localStorage.removeItem(KEYS.ADMIN_PIN);
+    } catch {}
   },
 
   // Export full backup as JSON

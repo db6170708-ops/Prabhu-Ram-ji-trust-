@@ -201,7 +201,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ isOpen, onClose, onDataU
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const customLocal = localStorage.getItem('prt_admin_password') || '';
+    let customLocal = '';
+    try {
+      customLocal = localStorage.getItem('prt_admin_password') || '';
+    } catch {}
     try {
       await CertificateApi.adminLogin(passwordInput, customLocal);
       setIsAuthenticated(true);

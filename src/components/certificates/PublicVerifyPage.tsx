@@ -59,7 +59,9 @@ export const PublicVerifyPage: React.FC<PublicVerifyPageProps> = ({
     e.preventDefault();
     if (!queryInput.trim()) return;
     const clean = queryInput.trim().toUpperCase();
-    window.history.replaceState(null, '', `/verify/${encodeURIComponent(clean)}`);
+    try {
+      window.history.replaceState(null, '', `/verify/${encodeURIComponent(clean)}`);
+    } catch {}
     performLookup(clean);
   };
 

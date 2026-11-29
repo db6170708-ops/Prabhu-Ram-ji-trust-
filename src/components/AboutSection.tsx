@@ -35,9 +35,12 @@ export const AboutSection: React.FC<AboutSectionProps> = () => {
           </p>
 
           {/* Clean Introduction */}
-          <div className="mt-4 p-4 bg-emerald-50/80 dark:bg-emerald-950/40 rounded-2xl border border-emerald-300/80 dark:border-emerald-700/60 text-emerald-950 dark:text-emerald-100 text-xs sm:text-sm font-medium leading-relaxed">
+          <div className="mt-4 p-4 bg-emerald-50/80 dark:bg-emerald-950/40 rounded-2xl border border-emerald-300/80 dark:border-emerald-700/60 text-emerald-950 dark:text-emerald-100 text-xs sm:text-sm font-medium leading-relaxed space-y-1.5">
             <p>
               आप सभी का <strong>प्रभु रामजी ट्रस्ट</strong> में हार्दिक स्वागत है। ट्रस्ट का मुख्य उद्देश्य गौसेवा, नर्मदा परिक्रमा में नित्य अन्न-जल सेवा तथा जरूरतमंदों का सामाजिक कल्याण है।
+            </p>
+            <p className="text-emerald-900/90 dark:text-emerald-200/90">
+              Welcome to <strong>Prabhu Ram Ji Trust</strong> (Gram Galgaon, Sanawad, Khargone, Madhya Pradesh) — dedicated to cow protection (Gaushala), Narmada Parikrama food &amp; tea service (Annadan), ashram building, and community upliftment.
             </p>
           </div>
         </div>
@@ -151,9 +154,17 @@ export const AboutSection: React.FC<AboutSectionProps> = () => {
                   <span className="text-emerald-200">सचिव:</span>
                   <span className="font-semibold text-white">श्री दिनेश जी</span>
                 </div>
-                <div className="flex justify-between py-1.5">
+                <div className="flex justify-between py-1.5 border-b border-emerald-800/60">
                   <span className="text-emerald-200">कोषाध्यक्ष:</span>
                   <span className="font-semibold text-white">श्रीमती चम्पा बाई</span>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-emerald-800/60">
+                  <span className="text-emerald-200">हेल्पलाइन (Helpline):</span>
+                  <span className="font-mono font-semibold text-amber-200">+91 95753 01233</span>
+                </div>
+                <div className="flex justify-between py-1.5">
+                  <span className="text-emerald-200">ईमेल (Email):</span>
+                  <span className="font-mono text-white">dineshbirla312@gmail.com</span>
                 </div>
               </div>
             </div>

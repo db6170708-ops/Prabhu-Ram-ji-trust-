@@ -49,11 +49,15 @@ export default function App() {
   useTimeTheme();
   const [activeSection, setActiveSection] = useState('home');
   const [language, setLanguage] = useState<Language>(() => {
-    const urlLang = new URLSearchParams(window.location.search).get('lang');
-    if (urlLang && urlLang.trim()) {
-      return urlLang.trim().toLowerCase() as Language;
+    try {
+      const urlLang = new URLSearchParams(window.location.search).get('lang');
+      if (urlLang && urlLang.trim()) {
+        return urlLang.trim().toLowerCase() as Language;
+      }
+      return getActiveLanguageCode() || 'hi';
+    } catch {
+      return 'hi';
     }
-    return getActiveLanguageCode() || 'hi';
   });
   const t = TRANSLATIONS[language] || TRANSLATIONS['hi'];
 
@@ -65,8 +69,8 @@ export default function App() {
       metaDesc.setAttribute(
         'content',
         language === 'en'
-          ? 'Welcome to the official website of Prabhu Ram Ji Trust (प्रभु रामजी ट्रस्ट). Explore religious service, gaushala, annadan, ashram construction, and trust updates online.'
-          : 'प्रभु रामजी ट्रस्ट (Prabhu Ram Ji Trust) की आधिकारिक वेबसाइट। धार्मिक सेवा, गौसेवा, अन्नदान, आश्रम निर्माण, कार्य व ट्रस्ट अपडेट्स की संपूर्ण जानकारी।'
+          ? 'Welcome to the official website of Prabhu Ram Ji Trust (प्रभु रामजी ट्रस्ट), Gram Galgaon, Sanawad, MP. Explore cow welfare, daily Narmada Parikrama tea & Saturday annadan, ashram construction, and trust updates.'
+          : 'प्रभु रामजी ट्रस्ट (Prabhu Ram Ji Trust), Gram Galgaon, Sanawad (MP) — Official website for गौसेवा (Gaushala), अन्नदान (Annadan), आश्रम निर्माण, Narmada Parikrama seva & trust updates.'
       );
     }
   }, [language]);
@@ -100,8 +104,12 @@ export default function App() {
   // Switch to any of the 17 languages
   const handleSelectLanguage = (nextLang: Language) => {
     setLanguage(nextLang);
-    localStorage.setItem('prt_language', nextLang);
-    localStorage.setItem('prt_google_lang', nextLang);
+    try {
+      localStorage.setItem('prt_language', nextLang);
+      localStorage.setItem('prt_google_lang', nextLang);
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
     if (nextLang === 'ur' || nextLang === 'sd') {
       document.documentElement.dir = 'rtl';
     } else {
@@ -191,7 +199,9 @@ export default function App() {
 
   const handleOpenPublicVerify = (certNo: string) => {
     const clean = certNo.trim().toUpperCase();
-    window.history.pushState(null, '', `/verify/${encodeURIComponent(clean)}`);
+    try {
+      window.history.pushState(null, '', `/verify/${encodeURIComponent(clean)}`);
+    } catch {}
     setVerifyRouteCouponNo(null);
     setVerifyRouteCertNo(clean);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -199,7 +209,9 @@ export default function App() {
 
   const handleOpenPublicCouponVerify = (couponNo: string) => {
     const clean = couponNo.trim().toUpperCase();
-    window.history.pushState(null, '', `/verify-coupon/${encodeURIComponent(clean)}`);
+    try {
+      window.history.pushState(null, '', `/verify-coupon/${encodeURIComponent(clean)}`);
+    } catch {}
     setVerifyRouteCertNo(null);
     setVerifyRouteCouponNo(clean);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -210,7 +222,7 @@ export default function App() {
       <CouponVerifyPage
         initialCouponNumber={verifyRouteCouponNo}
         onGoHome={() => {
-          window.history.pushState(null, '', '/');
+          try { window.history.pushState(null, '', '/'); } catch {}
           setVerifyRouteCouponNo(null);
         }}
       />
@@ -222,7 +234,7 @@ export default function App() {
       <PublicVerifyPage
         initialCertificateNumber={verifyRouteCertNo}
         onGoHome={() => {
-          window.history.pushState(null, '', '/');
+          try { window.history.pushState(null, '', '/'); } catch {}
           setVerifyRouteCertNo(null);
         }}
       />

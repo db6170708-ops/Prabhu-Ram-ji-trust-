@@ -1,8 +1,7 @@
 // Service Worker for Prabhu Ram Ji Trust PWA
-const CACHE_NAME = 'prt-pwa-v7-crisp-icons';
+const CACHE_NAME = 'prt-pwa-v8-fresh-assets';
 const STATIC_ASSETS = [
   '/',
-  '/index.html',
   '/manifest.json',
   '/site.webmanifest',
   '/logo.png',
@@ -29,7 +28,9 @@ const STATIC_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS);
+      return Promise.all(
+        STATIC_ASSETS.map((asset) => cache.add(asset).catch(() => undefined))
+      );
     }).then(() => self.skipWaiting())
   );
 });
@@ -64,13 +65,16 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => caches.match(request).then((res) => res || caches.match('/index.html')))
+        .catch(() => caches.match(request).then((res) => res || caches.match('/')))
     );
     return;
   }
 
-  // Network-First for manifest and icons so updated sharp icons reflect immediately
+  // Network-First for compiled JS/CSS chunks, manifest, and icons so updates take effect cleanly
   if (
+    url.pathname.startsWith('/assets/') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname.endsWith('.css') ||
     url.pathname.endsWith('.json') ||
     url.pathname.endsWith('.webmanifest') ||
     url.pathname.startsWith('/pwa-') ||
@@ -81,7 +85,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
             const responseToCache = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => {
               cache.put(request, responseToCache);

@@ -1,4 +1,5 @@
 import express, { Request, Response } from 'express';
+import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -9,6 +10,9 @@ import { createCertificatesRouter } from './server/certificatesRouter.js';
 import { createLuckyDrawRouter } from './server/luckyDrawRouter.js';
 import { initializeJansevaDatabase } from './server/jansevaDb.js';
 import { createJansevaRouter } from './server/jansevaRouter.js';
+import { initializeSevaAiDatabase } from './server/sevaAiDb.js';
+import { createSevaAiRouter } from './server/sevaAiRouter.js';
+import { attachSevaAiLiveWebSocket } from './server/sevaAiLiveBridge.js';
 
 dotenv.config();
 
@@ -17,6 +21,7 @@ const __dirname = path.dirname(__filename);
 
 initializeCertificateDatabase();
 initializeJansevaDatabase();
+initializeSevaAiDatabase();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -25,6 +30,7 @@ app.use(express.json({ limit: '15mb' }));
 app.use('/api', createCertificatesRouter());
 app.use('/api', createLuckyDrawRouter());
 app.use('/api', createJansevaRouter());
+app.use('/api', createSevaAiRouter());
 
 interface ReceiptPayload {
   receiptNo: string;
@@ -421,7 +427,10 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, () => {
+  const httpServer = http.createServer(app);
+  attachSevaAiLiveWebSocket(httpServer);
+
+  httpServer.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
   });
 }

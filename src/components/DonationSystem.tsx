@@ -33,6 +33,7 @@ import {
 import { sendReceiptEmail, getReceiptMailtoLink } from '../utils/emailService';
 import { TRANSLATIONS, Language } from '../utils/translations';
 import { LuckyDrawPublicSection } from './luckydraw/LuckyDrawPublicSection';
+import { SevaAiCampaignWidget } from '../modules/seva-ai/SevaAiCampaignWidget';
 
 interface DonationSystemProps {
   initialCause?: string;
@@ -662,6 +663,9 @@ export const DonationSystem: React.FC<DonationSystemProps> = ({
 
         {/* Conditional Lucky Draw Coupon Booking Widget (Strictly Hidden While Default OFF) */}
         <LuckyDrawPublicSection />
+
+        {/* Conditional Seva AI Voice/Chat, My Coupon & Published Results (Strictly Hidden While Default OFF) */}
+        <SevaAiCampaignWidget />
 
       </div>
 

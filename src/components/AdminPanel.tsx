@@ -57,6 +57,7 @@ import { TRUST_INFO } from '../data/defaultData';
 import { sendReceiptEmail } from '../utils/emailService';
 import { CertificateManagementModule } from './certificates/CertificateManagementModule';
 import { LuckyDrawAdminModule } from './luckydraw/LuckyDrawAdminModule';
+import { SevaAiBulkAdminTab } from '../modules/seva-ai/SevaAiBulkAdminTab';
 import { CertificateApi, setStoredAdminToken } from '../utils/certificateApi';
 
 interface AdminPanelProps {
@@ -72,7 +73,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ isOpen, onClose, onDataU
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [activeTab, setActiveTab] = useState<
-    'receipts' | 'certificates' | 'lucky_draw' | 'volunteers' | 'complaints' | 'construction' | 'gateway' | 'photos' | 'videos' | 'news' | 'transparency' | 'backup'
+    'receipts' | 'certificates' | 'lucky_draw' | 'seva_ai_bulk' | 'volunteers' | 'complaints' | 'construction' | 'gateway' | 'photos' | 'videos' | 'news' | 'transparency' | 'backup'
   >('receipts');
   const [statusMessage, setStatusMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
@@ -799,6 +800,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ isOpen, onClose, onDataU
               </button>
 
               <button
+                onClick={() => setActiveTab('seva_ai_bulk')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === 'seva_ai_bulk' ? 'bg-[#0f4d3a] text-white shadow-xs ring-1 ring-amber-400' : 'bg-amber-50 text-amber-950 hover:bg-amber-100 border border-amber-300'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
+                <span>AI, कूपन रिकवरी व बल्क PDF</span>
+              </button>
+
+              <button
                 onClick={() => setActiveTab('volunteers')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'volunteers' ? 'bg-[#0f4d3a] text-white shadow-xs ring-1 ring-amber-400' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -912,6 +923,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ isOpen, onClose, onDataU
                     if (onOpenPublicCouponVerify) onOpenPublicCouponVerify(couponNo);
                   }}
                 />
+              )}
+
+              {/* TAB: ISOLATED SEVA AI VOICE/CHAT, MY COUPON & BULK 1+1 PDF CONTROL */}
+              {activeTab === 'seva_ai_bulk' && (
+                <SevaAiBulkAdminTab onNotify={showStatus} />
               )}
 
               {/* TAB: DONATION RECEIPTS MANAGEMENT */}
